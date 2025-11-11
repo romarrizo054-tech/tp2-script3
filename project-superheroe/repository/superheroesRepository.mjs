@@ -1,19 +1,23 @@
+import SuperHero from "../models/SuperHero.mjs";
+import IRepository from "./IRepository.mjs";
 
-import Superheroe from '../models/superheroe.mjs';
-import IRepository from '../repository/IRepository.mjs';  
+class SuperHeroRepository extends IRepository {
 
-class SuperheroesRepository extends IRepository{
-    async obtenerPorId(id){
-        return await Superheroe.findById(id);
+    async obtenerPorId(id) {
+        return await SuperHero.findById(id);
+        /* return await SuperHero.findOne({id}); */
     }
 
-    async obtenerTodos(){
-        return await Superheroe.find({});
+    async obtenerTodos() {
+        return await SuperHero.find();
     }
 
     async buscarPorAtributo(atributo, valor){
-       
+
+        // Funcion para que detecte las mayusculas como las minusculas;
+        // objeto vacio
         const query = {};
+    
         // Detectar si es número y que no sea una cadena vacia
         if (!isNaN(valor) && valor !== '') {
             query[atributo] = Number(valor);
@@ -22,15 +26,34 @@ class SuperheroesRepository extends IRepository{
             query[atributo] = new RegExp(valor, "i");
         }
         
-        return await Superheroe.find(query);
+        return await SuperHero.find(query);
+
+        
+        /* return await SuperHero.find({ [atributo]: valor }); */
     }
-    
-    async obtenerMayoresDe30(){
-        console.log('Repositorio: Obtener superhéroes mayores de 30 años');
-            return await Superheroe.find({edad: {$gte: 30}, planetaOrigen:'Tierra', 'poderes.1':{$exists: true}});
 
+    async obtenerMayoresDe30() {
+        //operador $gte (greater than or equal) de MongoDB
+        return await SuperHero.find({edad: {$gte: 30}, planetaOrigen:'Tierra', 'poderes.1':{$exists: true}});
+    }
 
-  }
+    async crear(datosSuperHeroe) {
+        const nuevoSuperheroe = new SuperHero(datosSuperHeroe);
+        return await nuevoSuperheroe.save();
+    }
+
+    async actualizarPorId(id, datosActualizados) {
+        return await SuperHero.findByIdAndUpdate(id, datosActualizados,{new: true})
+    }
+
+    async eliminarPorId(id) {
+        return await SuperHero.findByIdAndDelete(id);
+    }
+
+    async eliminarPorNombre(nombreSuperHeroe) {
+        return await SuperHero.findOneAndDelete({ nombreSuperHeroe: new RegExp(nombreSuperHeroe, "i") });
+    }
+
 }
 
-export default new SuperheroesRepository();
+export default new SuperHeroRepository();

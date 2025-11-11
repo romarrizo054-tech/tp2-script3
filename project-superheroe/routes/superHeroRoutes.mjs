@@ -1,19 +1,24 @@
 import express from 'express';
 
-import{
-    obtenerSuperheroePorIdController,
-    obtenerTodosLosSuperheroesController,
-    buscarSuperheroesPorAtributoController,
-    obtenerSuperheroesMayoresde30Controller
-} from '../controllers/superheroesController.mjs';
-
-
+import { ObtenerSuperHeroePorIdController, obtenerTodosLosSuperHeroesController, buscarSuperHeroesPorAtributoController, obtenerSuperHeroesMayoresDe30Controller, crearSuperHeroeController, actualizarSuperHeroeController, eliminarSuperPorIdController, eliminarSuperPorNombreController } from '../controllers/superheroesController.mjs';
+import { validarCrearSuperHeroe, validarActualizarSuperHeroe, validarId, validarNombre } from '../validation/validationRules.js';
+import { handleValidationErrors } from '../validation/errorMiddleware.js';
 const router = express.Router();
 
+router.get('/heroes', obtenerTodosLosSuperHeroesController);
+router.get('/heroes/:id', ObtenerSuperHeroePorIdController);
+router.get('/heroes/buscar/:atributo/:valor', buscarSuperHeroesPorAtributoController);
+router.get('/heroes/mayor/mayores-30', obtenerSuperHeroesMayoresDe30Controller);
 
-router.get('/heroes', obtenerTodosLosSuperheroesController);
-router.get('/heroes/:id', obtenerSuperheroePorIdController);
-router.get('/heroes/buscar/:atributo/:valor', buscarSuperheroesPorAtributoController);
-router.get('/heroes/edad/mayores-30', obtenerSuperheroesMayoresde30Controller);
+
+// Rutas POST
+router.post('/crearSuperHeroe', validarCrearSuperHeroe, handleValidationErrors, crearSuperHeroeController);
+
+// Rutas PUT
+router.put('/actualizarHeroe/:id', validarActualizarSuperHeroe, handleValidationErrors, actualizarSuperHeroeController);
+
+// Rutas DELETE
+router.delete('/eliminarSuperID/:id', validarId, handleValidationErrors, eliminarSuperPorIdController);
+router.delete('/eliminarSuperNombre/:nombreSuperHeroe', validarNombre, handleValidationErrors, eliminarSuperPorNombreController);
 
 export default router;
